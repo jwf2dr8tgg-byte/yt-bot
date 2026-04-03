@@ -95,7 +95,9 @@ def build_ydl_options(download_dir: Path) -> dict:
     options = {
         "format": format_selector,
         "merge_output_format": "mp4",
-        "extractor_args": {"youtube": {"player_client": ["android"]}},
+        "extractor_args": {"youtube": {"player_client": ["android", "web", "mweb"]}},
+        "use_browser": "playwright",
+        "browser_args": ["--disable-blink-features=AutomationControlled"],
         "noplaylist": True,
         "quiet": True,
         "no_warnings": True,
