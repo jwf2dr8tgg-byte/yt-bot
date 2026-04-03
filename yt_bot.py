@@ -95,17 +95,29 @@ def build_ydl_options(download_dir: Path) -> dict:
     options = {
         "format": format_selector,
         "merge_output_format": "mp4",
-        "extractor_args": {"youtube": {"player_client": ["android"]}},
+        "extractor_args": {
+            "youtube": {
+                "player_client": ["android", "web", "mweb"],
+                "skip": ["hls", "dash"],
+            }
+        },
         "noplaylist": True,
         "quiet": True,
         "no_warnings": True,
         "noprogress": True,
         "retries": 3,
+        "socket_timeout": 30,
+        "http_headers": {"User-Agent": "Mozilla/5.0"},
         "outtmpl": str(download_dir / "%(title).200B [%(id)s].%(ext)s"),
     }
 
     if not ffmpeg_installed:
         options.pop("merge_output_format")
+
+    cookies_file = os.getenv("YOUTUBE_COOKIES_FILE")
+    if cookies_file and Path(cookies_file).is_file():
+        options["cookiefile"] = cookies_file
+        LOGGER.info("Using YouTube cookies file: %s", cookies_file)
 
     return options
 
