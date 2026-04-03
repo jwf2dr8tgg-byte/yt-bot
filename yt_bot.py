@@ -107,6 +107,10 @@ def build_ydl_options(download_dir: Path) -> dict:
     if not ffmpeg_installed:
         options.pop("merge_output_format")
 
+    cookies_file = os.getenv("YOUTUBE_COOKIES_FILE")
+    if cookies_file and Path(cookies_file).is_file():
+        options["cookiefile"] = cookies_file
+
     return options
 
 
@@ -222,6 +226,17 @@ def main() -> None:
             "Missing TELEGRAM_BOT_TOKEN environment variable.\n"
             'Example:\nexport TELEGRAM_BOT_TOKEN="123456:ABCDEF"'
         )
+
+    youtube_cookies = os.getenv("YOUTUBE_COOKIES", "").strip()
+    if youtube_cookies:
+        cookies_path = "/tmp/youtube_cookies.txt"
+        try:
+            with open(cookies_path, "w", encoding="utf-8") as cookies_file:
+                cookies_file.write(youtube_cookies)
+            os.environ["YOUTUBE_COOKIES_FILE"] = cookies_path
+            LOGGER.info("YouTube cookies written to %s", cookies_path)
+        except OSError:
+            LOGGER.exception("Failed to write YouTube cookies file — cookies will not be used")
 
     application = (
         ApplicationBuilder()
